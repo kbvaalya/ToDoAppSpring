@@ -1016,21 +1016,38 @@ function closeModal() {
 
 async function saveEdit() {
   const title = document.getElementById('edit-title').value.trim();
-  if (!title) return;
+  if (!title) {
+    document.getElementById('edit-title').style.borderColor = '#ff6a6a';
+    return;
+  }
+  document.getElementById('edit-title').style.borderColor = '';
   const description = document.getElementById('edit-desc').value.trim();
   const priority = document.getElementById('edit-priority').value;
+  const saveBtn = document.querySelector('.modal-save');
+  saveBtn.textContent = 'СОХРАНЕНИЕ...';
+  saveBtn.disabled = true;
   try {
     const res = await fetch(`${API}/api/tasks/${editingId}`, {
-      method: 'PUT', headers: headers(),
-      body: JSON.stringify({title, description, priority})
+      method: 'PUT',
+      headers: headers(),
+      body: JSON.stringify({ title, description, priority })
     });
     if (res.status === 401) return logout();
+    if (!res.ok) {
+      alert('Ошибка сохранения: ' + res.status);
+      return;
+    }
     const updated = await res.json();
     const idx = allTasks.findIndex(t => t.id === editingId);
     if (idx !== -1) allTasks[idx] = updated;
     closeModal();
     renderTasks();
-  } catch(e) {}
+  } catch(e) {
+    alert('Ошибка соединения с сервером');
+  } finally {
+    saveBtn.textContent = 'СОХРАНИТЬ';
+    saveBtn.disabled = false;
+  }
 }
 
 // ── HELPERS ──

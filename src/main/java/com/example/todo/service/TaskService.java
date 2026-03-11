@@ -34,7 +34,7 @@ public class TaskService {
         User user = userService.findByUsername(username);
         Task task = new Task();
         task.setTitle(req.title());
-        task.setDescription(req.description());
+        task.setDescription(req.description() != null ? req.description() : "");
         task.setPriority(req.priority() != null ? req.priority() : Task.Priority.MEDIUM);
         task.setUser(user);
         return TaskDto.from(taskRepository.save(task));
@@ -55,10 +55,12 @@ public class TaskService {
         User user = userService.findByUsername(username);
         return taskRepository.findByIdAndUserId(id, user.getId())
                 .map(task -> {
-                    task.setTitle(req.title());
-                    task.setDescription(req.description());
-                    if (req.priority() != null) task.setPriority(req.priority());
-                    return TaskDto.from(taskRepository.save(task));
+                    // Явно обновляем все поля
+                    task.setTitle(req.title().trim());
+                    task.setDescription(req.description() != null ? req.description().trim() : "");
+                    task.setPriority(req.priority() != null ? req.priority() : task.getPriority());
+                    Task saved = taskRepository.saveAndFlush(task);
+                    return TaskDto.from(saved);
                 });
     }
 
