@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ЗАДАЧИ</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800&family=Onest:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #252535;
+    --accent: #7c6aff;
+    --accent2: #ff6a9e;
+    --accent3: #6affd4;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --low: #6affd4;
+    --medium: #ffd96a;
+    --high: #ff6a6a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Onest', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%;
+    left: -20%;
+    width: 80vw;
+    height: 80vw;
+    background: radial-gradient(circle, rgba(124,106,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -40%;
+    right: -20%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(255,106,158,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── AUTH PAGE ── */
+  #auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-box {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .auth-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  }
+
+  .auth-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .auth-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 32px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+  }
+
+  .field input::placeholder { color: var(--muted); }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #9b6aff);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:active { transform: scale(0.98); }
+
+  .error-msg {
+    background: rgba(255,106,106,0.1);
+    border: 1px solid rgba(255,106,106,0.3);
+    color: #ff6a6a;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* ── APP PAGE ── */
+  #app-page {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .username-badge {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+  }
+
+  .username-badge span { color: var(--accent); font-weight: 500; }
+
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover { border-color: #ff6a6a; color: #ff6a6a; }
+
+  .main-content {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .page-header {
+    margin-bottom: 32px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .page-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .page-title .accent { color: var(--accent); }
+
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.4s ease 0.1s both;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    flex: 1;
+  }
+
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── ADD TASK FORM ── */
+  .add-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.4s ease 0.15s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .add-form::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .add-form-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .add-form input, .add-form textarea, .add-form select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+  }
+
+  .add-form input:focus,
+  .add-form textarea:focus,
+  .add-form select:focus { border-color: var(--accent); }
+
+  .add-form input::placeholder,
+  .add-form textarea::placeholder { color: var(--muted); }
+
+  .add-form textarea {
+    resize: vertical;
+    min-height: 72px;
+  }
+
+  .add-form select option { background: var(--card); }
+
+  .add-form-bottom {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  .add-form select {
+    flex: 1;
+    margin-bottom: 0;
+  }
+
+  .add-task-btn {
+    background: linear-gradient(135deg, var(--accent), #9b6aff);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .add-task-btn:hover { opacity: 0.85; }
+  .add-task-btn:active { transform: scale(0.97); }
+
+  /* ── FILTERS ── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.4s ease 0.2s both;
+  }
+
+  .filter-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* ── TASK LIST ── */
+  .tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeUp 0.4s ease 0.25s both;
+  }
+
+  .task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: slideIn 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task-card:hover { border-color: #353550; transform: translateY(-1px); }
+
+  .task-card.completed { opacity: 0.5; }
+  .task-card.completed .task-title { text-decoration: line-through; color: var(--muted); }
+
+  .priority-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 16px 0 0 16px;
+  }
+
+  .priority-bar.LOW { background: var(--low); }
+  .priority-bar.MEDIUM { background: var(--medium); }
+  .priority-bar.HIGH { background: var(--high); }
+
+  .task-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .task-check:hover { border-color: var(--accent); }
+  .task-check.done { background: var(--accent); border-color: var(--accent); }
+
+  .task-check.done::after {
+    content: '✓';
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .task-desc {
+    font-size: 13px;
+    color: var(--muted);
+    word-break: break-word;
+    line-height: 1.5;
+  }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .priority-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .priority-tag.LOW { color: var(--low); background: rgba(106,255,212,0.1); }
+  .priority-tag.MEDIUM { color: var(--medium); background: rgba(255,217,106,0.1); }
+  .priority-tag.HIGH { color: var(--high); background: rgba(255,106,106,0.1); }
+
+  .task-date {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .task-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.del:hover { border-color: #ff6a6a; color: #ff6a6a; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 15px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+    animation: fadeUp 0.3s ease;
+    position: relative;
+  }
+
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .modal-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .modal input, .modal textarea, .modal select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 12px;
+  }
+
+  .modal input:focus,
+  .modal textarea:focus,
+  .modal select:focus { border-color: var(--accent); }
+
+  .modal textarea { resize: vertical; min-height: 80px; }
+
+  .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+
+  .modal-save {
+    flex: 1;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), #9b6aff);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .modal-save:hover { opacity: 0.85; }
+
+  .modal-cancel {
+    padding: 12px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .modal-cancel:hover { border-color: var(--text); color: var(--text); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .topbar { padding: 16px; }
+    .main-content { padding: 24px 16px; }
+    .page-title { font-size: 26px; }
+    .auth-box { padding: 32px 24px; }
+    .stats-row { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── AUTH PAGE ── -->
+<div id="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">ЗАДАЧИ</div>
+    <div class="auth-subtitle">Твой персональный список дел</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="showTab('login')">Войти</button>
+      <button class="tab-btn" onclick="showTab('register')">Регистрация</button>
+    </div>
+
+    <div id="auth-error" class="error-msg"></div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="field">
+        <label>Имя пользователя</label>
+        <input id="login-username" type="text" placeholder="Введи username" autocomplete="username"/>
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="submit-btn" onclick="login()">ВОЙТИ</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="field">
+        <label>Имя пользователя</label>
+        <input id="reg-username" type="text" placeholder="Придумай username" autocomplete="username"/>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="reg-email" type="email" placeholder="your@email.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>Пароль (минимум 6 символов)</label>
+        <input id="reg-password" type="password" placeholder="••••••••" autocomplete="new-password"/>
+      </div>
+      <button class="submit-btn" onclick="register()">СОЗДАТЬ АККАУНТ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP PAGE ── -->
+<div id="app-page">
+  <div class="topbar">
+    <div class="topbar-logo">ЗАДАЧИ</div>
+    <div class="topbar-right">
+      <div class="username-badge">👤 <span id="current-username"></span></div>
+      <button class="logout-btn" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="page-header">
+      <div class="page-title">Мои <span class="accent">задачи</span></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Всего задач</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-done" style="color:var(--accent3)">0</div>
+        <div class="stat-label">Выполнено</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-pending" style="color:var(--accent2)">0</div>
+        <div class="stat-label">Осталось</div>
+      </div>
+    </div>
+
+    <div class="add-form">
+      <div class="add-form-title">+ Новая задача</div>
+      <input id="new-title" type="text" placeholder="Название задачи..." onkeydown="if(event.key==='Enter')addTask()"/>
+      <textarea id="new-desc" placeholder="Описание (необязательно)..."></textarea>
+      <div class="add-form-bottom">
+        <select id="new-priority">
+          <option value="LOW">🟢 Низкий</option>
+          <option value="MEDIUM" selected>🟡 Средний</option>
+          <option value="HIGH">🔴 Высокий</option>
+        </select>
+        <button class="add-task-btn" onclick="addTask()">ДОБАВИТЬ</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Все</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">Активные</button>
+      <button class="filter-btn" onclick="setFilter('done', this)">Выполненные</button>
+      <button class="filter-btn" onclick="setFilter('HIGH', this)">🔴 Высокий</button>
+      <button class="filter-btn" onclick="setFilter('MEDIUM', this)">🟡 Средний</button>
+      <button class="filter-btn" onclick="setFilter('LOW', this)">🟢 Низкий</button>
+    </div>
+
+    <div class="tasks-list" id="tasks-list">
+      <div class="loading">Загрузка...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT MODAL ── -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">✏️ Редактировать задачу</div>
+    <input id="edit-title" type="text" placeholder="Название задачи"/>
+    <textarea id="edit-desc" placeholder="Описание..."></textarea>
+    <select id="edit-priority">
+      <option value="LOW">🟢 Низкий</option>
+      <option value="MEDIUM">🟡 Средний</option>
+      <option value="HIGH">🔴 Высокий</option>
+    </select>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Отмена</button>
+      <button class="modal-save" onclick="saveEdit()">СОХРАНИТЬ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('token');
+let username = localStorage.getItem('username');
+let allTasks = [];
+let currentFilter = 'all';
+let editingId = null;
+
+// ── INIT ──
+if (token) showApp();
+
+// ── AUTH ──
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('login-form').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? '' : 'none';
+  hideError();
+}
+
+function showError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+async function login() {
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  if (!u || !p) return showError('Заполни все поля');
+  try {
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username: u, password: p})
+    });
+    const data = await res.json();
+    if (!res.ok) return showError(data.error || 'Ошибка входа');
+    saveAuth(data.token, data.username);
+    showApp();
+  } catch(e) { showError('Ошибка соединения с сервером'); }
+}
+
+async function register() {
+  const u = document.getElementById('reg-username').value.trim();
+  const e = document.getElementById('reg-email').value.trim();
+  const p = document.getElementById('reg-password').value;
+  if (!u || !e || !p) return showError('Заполни все поля');
+  if (p.length < 6) return showError('Пароль минимум 6 символов');
+  try {
+    const res = await fetch(`${API}/api/auth/register`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username: u, email: e, password: p})
+    });
+    const data = await res.json();
+    if (!res.ok) return showError(data.error || 'Ошибка регистрации');
+    saveAuth(data.token, data.username);
+    showApp();
+  } catch(e) { showError('Ошибка соединения с сервером'); }
+}
+
+function saveAuth(t, u) {
+  token = t; username = u;
+  localStorage.setItem('token', t);
+  localStorage.setItem('username', u);
+}
+
+function logout() {
+  token = null; username = null;
+  localStorage.removeItem('token');
+  localStorage.removeItem('username');
+  document.getElementById('app-page').style.display = 'none';
+  document.getElementById('auth-page').style.display = 'flex';
+  allTasks = [];
+}
+
+function showApp() {
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app-page').style.display = 'block';
+  document.getElementById('current-username').textContent = username;
+  loadTasks();
+}
+
+// ── TASKS ──
+function headers() {
+  return {'Content-Type':'application/json', 'Authorization': `Bearer ${token}`};
+}
+
+async function loadTasks() {
+  try {
+    const res = await fetch(`${API}/api/tasks`, {headers: headers()});
+    if (res.status === 401) return logout();
+    allTasks = await res.json();
+    renderTasks();
+  } catch(e) {
+    document.getElementById('tasks-list').innerHTML =
+      '<div class="loading">Ошибка загрузки задач</div>';
+  }
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}
+
+function getFiltered() {
+  return allTasks.filter(t => {
+    if (currentFilter === 'pending') return !t.completed;
+    if (currentFilter === 'done') return t.completed;
+    if (['HIGH','MEDIUM','LOW'].includes(currentFilter)) return t.priority === currentFilter;
+    return true;
+  });
+}
+
+function renderTasks() {
+  const total = allTasks.length;
+  const done = allTasks.filter(t => t.completed).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-pending').textContent = total - done;
+
+  const list = document.getElementById('tasks-list');
+  const filtered = getFiltered();
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <div class="empty-text">${allTasks.length ? 'Нет задач в этой категории' : 'Добавь первую задачу!'}</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(t => `
+    <div class="task-card ${t.completed ? 'completed' : ''}" id="task-${t.id}">
+      <div class="priority-bar ${t.priority}"></div>
+      <div class="task-check ${t.completed ? 'done' : ''}" onclick="toggleTask(${t.id})"></div>
+      <div class="task-body">
+        <div class="task-title">${escHtml(t.title)}</div>
+        ${t.description ? `<div class="task-desc">${escHtml(t.description)}</div>` : ''}
+        <div class="task-meta">
+          <span class="priority-tag ${t.priority}">${priLabel(t.priority)}</span>
+          <span class="task-date">${fmtDate(t.createdAt)}</span>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn" onclick="openEdit(${t.id})" title="Редактировать">✏️</button>
+        <button class="icon-btn del" onclick="deleteTask(${t.id})" title="Удалить">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addTask() {
+  const title = document.getElementById('new-title').value.trim();
+  if (!title) return;
+  const priority = document.getElementById('new-priority').value;
+  const description = document.getElementById('new-desc').value.trim();
+  try {
+    const res = await fetch(`${API}/api/tasks`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({title, description, priority})
+    });
+    if (res.status === 401) return logout();
+    const task = await res.json();
+    allTasks.unshift(task);
+    document.getElementById('new-title').value = '';
+    document.getElementById('new-desc').value = '';
+    document.getElementById('new-priority').value = 'MEDIUM';
+    renderTasks();
+  } catch(e) { alert('Ошибка добавления задачи'); }
+}
+
+async function toggleTask(id) {
+  try {
+    const res = await fetch(`${API}/api/tasks/${id}/toggle`, {method:'PATCH', headers: headers()});
+    if (res.status === 401) return logout();
+    const updated = await res.json();
+    const idx = allTasks.findIndex(t => t.id === id);
+    if (idx !== -1) allTasks[idx] = updated;
+    renderTasks();
+  } catch(e) {}
+}
+
+async function deleteTask(id) {
+  if (!confirm('Удалить задачу?')) return;
+  try {
+    const res = await fetch(`${API}/api/tasks/${id}`, {method:'DELETE', headers: headers()});
+    if (res.status === 401) return logout();
+    allTasks = allTasks.filter(t => t.id !== id);
+    renderTasks();
+  } catch(e) {}
+}
+
+function openEdit(id) {
+  const task = allTasks.find(t => t.id === id);
+  if (!task) return;
+  editingId = id;
+  document.getElementById('edit-title').value = task.title;
+  document.getElementById('edit-desc').value = task.description || '';
+  document.getElementById('edit-priority').value = task.priority;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingId = null;
+}
+
+async function saveEdit() {
+  const title = document.getElementById('edit-title').value.trim();
+  if (!title) return;
+  const description = document.getElementById('edit-desc').value.trim();
+  const priority = document.getElementById('edit-priority').value;
+  try {
+    const res = await fetch(`${API}/api/tasks/${editingId}`, {
+      method: 'PUT', headers: headers(),
+      body: JSON.stringify({title, description, priority})
+    });
+    if (res.status === 401) return logout();
+    const updated = await res.json();
+    const idx = allTasks.findIndex(t => t.id === editingId);
+    if (idx !== -1) allTasks[idx] = updated;
+    closeModal();
+    renderTasks();
+  } catch(e) {}
+}
+
+// ── HELPERS ──
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function priLabel(p) {
+  return p === 'HIGH' ? 'Высокий' : p === 'MEDIUM' ? 'Средний' : 'Низкий';
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  try {
+    return new Date(s).toLocaleDateString('ru-RU', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  } catch { return ''; }
+}
+
+// close modal on overlay click
+document.getElementById('edit-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Enter key in login/register
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const lf = document.getElementById('login-form');
+  const rf = document.getElementById('register-form');
+  if (lf.style.display !== 'none') login();
+  else if (rf.style.display !== 'none') register();
+});
+</script>
+</body>
+</html>
