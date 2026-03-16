@@ -992,15 +992,14 @@ async function addTask() {
 }
 
 async function toggleTask(id) {
-  try {
-    const res = await fetch(`${API}/api/tasks/${id}/toggle`, {method:'PATCH', headers: headers()});
-      if (res.status === 401 || res.status === 403) return logout();
-      const data = await res.json();
-      allTasks = Array.isArray(data) ? data : [];
-    const idx = allTasks.findIndex(t => t.id === id);
-    if (idx !== -1) allTasks[idx] = updated;
-    renderTasks();
-  } catch(e) {}
+    try {
+        const res = await fetch(`${API}/api/tasks/${id}/toggle`, {method:'PATCH', headers: headers()});
+        if (res.status === 401 || res.status === 403) return logout();
+        const updated = await res.json();
+        const idx = allTasks.findIndex(t => t.id === id);
+        if (idx !== -1) allTasks[idx] = updated;
+        renderTasks();
+    } catch(e) {}
 }
 
 async function deleteTask(id) {
