@@ -959,30 +959,44 @@ function renderTasks() {
 }
 
 async function addTask() {
-  const title = document.getElementById('new-title').value.trim();
-  if (!title) return;
-  const priority = document.getElementById('new-priority').value;
-  const description = document.getElementById('new-desc').value.trim();
-  try {
-    const res = await fetch(`${API}/api/tasks`, {
-      method: 'POST', headers: headers(),
-      body: JSON.stringify({title, description, priority})
-    });
-    if (res.status === 401) return logout();
-    const task = await res.json();
-    allTasks.unshift(task);
-    document.getElementById('new-title').value = '';
-    document.getElementById('new-desc').value = '';
-    document.getElementById('new-priority').value = 'MEDIUM';
-    renderTasks();
-  } catch(e) { alert('Ошибка добавления задачи'); }
+    const title = document.getElementById('new-title').value.trim();
+    if (!title) return;
+    const priority = document.getElementById('new-priority').value;
+    const description = document.getElementById('new-desc').value.trim();
+    const btn = document.querySelector('.add-task-btn');
+    btn.textContent = 'ДОБАВЛЕНИЕ...';
+    btn.disabled = true;
+    try {
+        const res = await fetch(`${API}/api/tasks`, {
+            method: 'POST', headers: headers(),
+            body: JSON.stringify({title, description, priority})
+        });
+        if (res.status === 401) return logout();
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            alert('Ошибка сервера ' + res.status + ': ' + JSON.stringify(err));
+            return;
+        }
+        const task = await res.json();
+        allTasks.unshift(task);
+        document.getElementById('new-title').value = '';
+        document.getElementById('new-desc').value = '';
+        document.getElementById('new-priority').value = 'MEDIUM';
+        renderTasks();
+    } catch(e) {
+        alert('Ошибка соединения: ' + e.message);
+    } finally {
+        btn.textContent = 'ДОБАВИТЬ';
+        btn.disabled = false;
+    }
 }
 
 async function toggleTask(id) {
   try {
     const res = await fetch(`${API}/api/tasks/${id}/toggle`, {method:'PATCH', headers: headers()});
-    if (res.status === 401) return logout();
-    const updated = await res.json();
+      if (res.status === 401 || res.status === 403) return logout();
+      const data = await res.json();
+      allTasks = Array.isArray(data) ? data : [];
     const idx = allTasks.findIndex(t => t.id === id);
     if (idx !== -1) allTasks[idx] = updated;
     renderTasks();

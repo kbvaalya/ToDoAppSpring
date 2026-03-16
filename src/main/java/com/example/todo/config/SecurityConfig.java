@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**", "/", "/index.html",
                                 "/h2-console/**", "/*.js", "/*.css", "/*.ico").permitAll()
                         .anyRequest().authenticated()
